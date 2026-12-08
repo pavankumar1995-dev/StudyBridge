@@ -1,4 +1,5 @@
 import type { DB } from "../types";
+import Icon from "./Icon";
 
 export default function Impact({ db }: { db: DB }) {
   const tutors = db.profiles.filter((p) => p.role === "tutor");
@@ -11,42 +12,52 @@ export default function Impact({ db }: { db: DB }) {
 
   return (
     <div>
-      <h2>Community impact</h2>
-      <p className="muted">
-        Every number here comes from real activity on the platform. This is how we prove
-        volunteering turns into learning.
-      </p>
+      <div className="page-head">
+        <h2>Community impact</h2>
+        <p className="page-sub">
+          Every number here comes from real activity on the platform. This is how we prove
+          volunteering turns into learning.
+        </p>
+      </div>
       <div className="stat-grid wide">
         <div className="card stat">
           <span className="stat-num">{tutors.length}</span>
+          <span className="stat-icon teal"><Icon name="users" size={18} /></span>
           <span className="stat-label">volunteer tutors</span>
         </div>
         <div className="card stat">
           <span className="stat-num">{students.length}</span>
+          <span className="stat-icon"><Icon name="book" size={18} /></span>
           <span className="stat-label">students matched</span>
         </div>
         <div className="card stat">
           <span className="stat-num">{completed.length}</span>
+          <span className="stat-icon teal"><Icon name="check" size={18} /></span>
           <span className="stat-label">sessions completed</span>
         </div>
         <div className="card stat">
           <span className="stat-num">{scheduled.length}</span>
+          <span className="stat-icon"><Icon name="calendar" size={18} /></span>
           <span className="stat-label">sessions upcoming</span>
         </div>
         <div className="card stat">
           <span className="stat-num">{subjects.size}</span>
+          <span className="stat-icon teal"><Icon name="book" size={18} /></span>
           <span className="stat-label">subjects taught</span>
         </div>
         <div className="card stat">
           <span className="stat-num">{languages.size}</span>
+          <span className="stat-icon"><Icon name="globe" size={18} /></span>
           <span className="stat-label">languages</span>
         </div>
         <div className="card stat">
           <span className="stat-num">{db.notes.length}</span>
+          <span className="stat-icon teal"><Icon name="note" size={18} /></span>
           <span className="stat-label">progress notes written</span>
         </div>
         <div className="card stat">
           <span className="stat-num">{Math.round(notesPerSession * 100)}%</span>
+          <span className="stat-icon"><Icon name="chart" size={18} /></span>
           <span className="stat-label">sessions with notes</span>
         </div>
       </div>

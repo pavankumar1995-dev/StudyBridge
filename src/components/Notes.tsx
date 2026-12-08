@@ -71,13 +71,23 @@ export default function Notes({ db, me, session, onSave, onClose }: Props) {
 
   return (
     <div>
-      <h2>{me.role === "student" ? "My progress" : "Progress notes"}</h2>
-      {mine.length === 0 && (
-        <p className="muted">
+      <div className="page-head">
+        <h2>{me.role === "student" ? "My progress" : "Progress notes"}</h2>
+        <p className="page-sub">
           {me.role === "student"
-            ? "After each session your tutor writes a note. Your progress timeline will appear here."
-            : "Complete a session and write the first note."}
+            ? "A timeline of every session note, so improvement is visible."
+            : "What you logged after each session."}
         </p>
+      </div>
+      {mine.length === 0 && (
+        <div className="card empty">
+          <strong>No notes yet</strong>
+          <span>
+            {me.role === "student"
+              ? "After each session your tutor writes a note. Your progress timeline will appear here."
+              : "Complete a session and write the first note."}
+          </span>
+        </div>
       )}
       <div className="timeline">
         {mine.map((n) => (

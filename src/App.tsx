@@ -9,6 +9,7 @@ import {
   addSession,
   setSessionStatus,
   addNote,
+  matchScore,
 } from "./store";
 import Landing from "./components/Landing";
 import Onboarding from "./components/Onboarding";
@@ -17,6 +18,7 @@ import Sessions from "./components/Sessions";
 import Notes from "./components/Notes";
 import Impact from "./components/Impact";
 import Icon from "./components/Icon";
+import { DashArt, Chip, Sparkline, weeklySeries, WeekStrip, Ring } from "./components/DashBits";
 
 type Tab = "dashboard" | "match" | "sessions" | "progress" | "impact";
 
@@ -102,34 +104,107 @@ export default function App() {
             <Notes db={db} me={me} session={noteSession} onSave={(n) => update(addNote(db, n))} onClose={() => setNoteSession(null)} />
           ) : tab === "dashboard" ? (
             <div>
-              <h2>Namaste, {me.name.split(" ")[0]}</h2>
+              <div className="card dash-hero">
+                <div className="dash-hero-text">
+                  <h2>Namaste, {me.name.split(" ")[0]}</h2>
+                  <p className="page-sub">
+                    {new Date().toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long" })}
+                    {me.role === "tutor" ? " · here is your tutoring day at a glance." : " · here is your learning at a glance."}
+                  </p>
+                  <div className="chip-row">
+                    {me.subjects.map((sub) => <Chip key={sub} tone="teal">{sub}</Chip>)}
+                    {me.languages.map((l) => <Chip key={l}>{l}</Chip>)}
+                  </div>
+                </div>
+                <DashArt />
+              </div>
               <div className="stat-grid wide">
                 <div className="card stat">
+                  <span className="stat-icon teal"><Icon name="calendar" size={18} /></span>
                   <span className="stat-num">{upcoming.length}</span>
                   <span className="stat-label">upcoming sessions</span>
                 </div>
                 <div className="card stat">
+                  <span className="stat-icon"><Icon name="users" size={18} /></span>
                   <span className="stat-num">{pendingForMe}</span>
                   <span className="stat-label">{me.role === "tutor" ? "requests waiting" : "pending requests"}</span>
                 </div>
                 <div className="card stat">
+                  <span className="stat-icon teal"><Icon name="note" size={18} /></span>
                   <span className="stat-num">{myNotes.length}</span>
                   <span className="stat-label">progress notes</span>
                 </div>
               </div>
+              <div className="dash-grid">
               {upcoming.length > 0 && (
                 <div className="card">
                   <h3>Next session</h3>
-                  {upcoming.slice(0, 1).map((s) => (
-                    <p key={s.id} className="meta-row">
-                      <Icon name="video" size={18} />
-                      <span>
-                        <strong>{s.subject}</strong>, {s.slot} · <a href={s.meetLink}>Join on Meet</a>
-                      </span>
-                    </p>
-                  ))}
+                  {upcoming.slice(0, 1).map((s) => {
+                    const partnerId = me.role === "tutor" ? s.studentId : s.tutorId;
+                    const partner = db.profiles.find((p) => p.id === partnerId);
+                    return (
+                      <div key={s.id} className="next-session">
+                        <span className={"avatar" + (me.role === "tutor" ? " warm" : "")}>
+                          {(partner?.name || "?").split(" ").map((w) => w[0]).slice(0, 2).join("")}
+                        </span>
+                        <div className="next-session-main">
+                          <strong>{s.subject} with {partner?.name || "your match"}</strong>
+                          <span className="muted small">{s.slot}</span>
+                        </div>
+                        <a className="meet-btn" href={s.meetLink}>
+                          <Icon name="video" size={16} /> Join on Meet
+                        </a>
+                      </div>
+                    );
+                  })}
                 </div>
               )}
+              <div className="card">
+                <h3>Momentum</h3>
+                {(() => {
+                  const series = weeklySeries(db.sessions.filter((x) => x.tutorId === me.id || x.studentId === me.id).map((x) => x.createdAt));
+                  return (
+                    <>
+                      <Sparkline values={series.values} labels={series.labels} />
+                      <p className="muted small">Sessions per week, last 6 weeks.</p>
+                    </>
+                  );
+                })()}
+              </div>
+              </div>
+              <div className="dash-grid">
+                <div className="card">
+                  <h3>This week</h3>
+                  <WeekStrip slots={me.slots} />
+                  <p className="muted small">Dots mark your available slots.</p>
+                </div>
+                <div className="card ring-card">
+                  <h3>Session goal</h3>
+                  <Ring value={Math.min(mySessions.length, 4)} goal={4} label="sessions booked, goal 4" />
+                </div>
+              </div>
+              <div className="card">
+                <h3>{me.role === "student" ? "Suggested tutors" : "Students you could help"}</h3>
+                <div className="suggest">
+                  {db.profiles
+                    .filter((p) => p.role !== me.role)
+                    .map((p) => ({ p, score: me.role === "student" ? matchScore(me, p) : matchScore(p, me) }))
+                    .filter((x) => x.score > 0)
+                    .sort((a, b) => b.score - a.score)
+                    .slice(0, 3)
+                    .map(({ p, score }) => (
+                      <div key={p.id} className="suggest-item">
+                        <span className={"avatar" + (p.role === "student" ? " warm" : "")}>{p.name.split(" ").map((w) => w[0]).slice(0, 2).join("")}</span>
+                        <div className="suggest-main">
+                          <strong>{p.name}</strong>
+                          <span className="muted small">{p.subjects.join(", ")} · {p.languages.join(", ")}</span>
+                          <span className="bar"><span style={{ width: score + "%" }} /></span>
+                        </div>
+                        <span className="score">{score}%</span>
+                      </div>
+                    ))}
+                </div>
+              </div>
               <div className="card">
                 <h3>Your details</h3>
                 <div className="meta-row">
@@ -193,7 +268,7 @@ function Header({ me, onSignOut }: { me: Profile | null; onSignOut: () => void }
       {me && (
         <div className="who">
           <span className={"badge " + me.role}>{me.role}</span>
-          <span>{me.name}</span>
+          <span className="me-chip"><span className={"avatar" + (me.role === "student" ? " warm" : "")}>{me.name.split(" ").map((w) => w[0]).slice(0, 2).join("")}</span>{me.name}</span>
           <button className="link" onClick={onSignOut} title="Sign out">
             <Icon name="logout" size={18} />
           </button>

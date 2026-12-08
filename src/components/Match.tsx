@@ -61,9 +61,12 @@ export default function Match({ db, me, onRequest, onRespond }: Props) {
             return (
               <div className="card tutor-card" key={t.id} style={{ animationDelay: `${i * 70}ms` }}>
                 <div className="tutor-head">
-                  <div>
-                    <h3>{t.name}</h3>
-                    <p className="muted small">{t.subjects.join(" · ")}</p>
+                  <div className="tutor-id">
+                    <span className={"avatar" + (i % 2 ? " warm" : "")}>{t.name.split(" ").map((w) => w[0]).slice(0, 2).join("")}</span>
+                    <div>
+                      <h3>{t.name}</h3>
+                      <p className="muted small">{t.subjects.join(" · ")}</p>
+                    </div>
                   </div>
                   <MatchRing score={score} />
                 </div>
@@ -100,7 +103,11 @@ export default function Match({ db, me, onRequest, onRespond }: Props) {
     <div>
       <h2>Student requests</h2>
       {mine.length === 0 && (
-        <p className="muted">No requests yet. New students matching your subjects will appear here.</p>
+        <div className="card empty">
+          <Icon name="users" size={30} />
+          <strong>No requests yet</strong>
+          <span>New students matching your subjects and free hours will appear here.</span>
+        </div>
       )}
       <div className="list">
         {mine.map((r, i) => {

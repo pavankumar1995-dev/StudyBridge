@@ -32,7 +32,10 @@ export default function Sessions({ db, me, onSchedule, onComplete, onCancel, onN
 
   return (
     <div>
-      <h2>Sessions</h2>
+      <div className="page-head">
+        <h2>Sessions</h2>
+        <p className="page-sub">Schedule over Google Meet, then log how it went.</p>
+      </div>
 
       {partners.length > 0 && (
         <div className="card">
@@ -74,7 +77,12 @@ export default function Sessions({ db, me, onSchedule, onComplete, onCancel, onN
       )}
 
       <div className="list">
-        {mine.length === 0 && <p className="muted">No sessions yet. Get matched first.</p>}
+        {mine.length === 0 && (
+          <div className="card empty">
+            <strong>No sessions yet</strong>
+            <span>Once a match is accepted, scheduled sessions will show up here.</span>
+          </div>
+        )}
         {mine.map((s) => {
           const other = me.role === "tutor" ? s.studentId : s.tutorId;
           const hasNote = db.notes.some((n) => n.sessionId === s.id);
